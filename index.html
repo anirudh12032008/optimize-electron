@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KeyCache - Password Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-600 to-purple-800 min-h-screen relative overflow-auto">
+  
+  <!-- Animated Background Elements -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
+    <div class="absolute top-40 left-40 w-60 h-60 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
+  </div>
+
+  <div class="min-h-screen p-4 flex items-center justify-center relative z-10">
+  
+  <div id="setup-screen" class="hidden max-w-md w-full mx-4 relative z-10">
+    <div class="bg-gray-800/80 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8">
+      <div class="text-center mb-8">
+        <div class="text-6xl mb-4">🚀</div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Welcome to KeyCache</h1>
+        <p class="text-gray-300 mt-3 font-light">Let's set up your secure password manager</p>
+      </div>
+
+      <form id="setup-form" class="space-y-6">
+        <div class="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-4 mb-6">
+          <div class="flex items-center">
+            <div>
+              <h3 class="text-yellow-400 font-semibold">First Time Setup</h3>
+              <p class="text-gray-300 text-sm">Create your master password and security question</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input 
+            type="password" 
+            id="setup-password" 
+            placeholder="Create Master Password" 
+            class="w-full px-5 py-4 pr-12 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+            required 
+            minlength="4"
+          />
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <span class="text-gray-400">🔐</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input 
+            type="password" 
+            id="setup-confirm-password" 
+            placeholder="Confirm Master Password" 
+            class="w-full px-5 py-4 pr-12 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+            required 
+            minlength="4"
+          />
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <span class="text-gray-400">✅</span>
+          </div>
+        </div>
+
+        <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4">
+          <h3 class="text-blue-400 font-semibold mb-3">Security Question</h3>
+          <p class="text-gray-300 text-sm mb-3">This will help you reset your password if you forget it</p>
+          
+          <select id="security-question" class="w-full px-4 py-3 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3" required>
+            <option value="">Choose a security question...</option>
+            <option value="programming">What is your favorite programming language?</option>
+            <option value="pet">What was the name of your first pet?</option>
+            <option value="city">In what city were you born?</option>
+            <option value="school">What was the name of your elementary school?</option>
+            <option value="food">What is your favorite food?</option>
+          </select>
+
+          <div class="relative">
+            <input 
+              type="text" 
+              id="security-answer-setup" 
+              placeholder="Your answer" 
+              class="w-full px-4 py-3 pr-10 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+              required 
+            />
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+              <span class="text-gray-400">💭</span>
+            </div>
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-green-500/20 hover:-translate-y-1 transform"
+        >
+          <span class="flex items-center justify-center">
+            <span class="mr-2">🎉</span>
+            Complete Setup
+          </span>
+        </button>
+        
+        <p id="setup-error-msg" class="text-red-400 text-sm text-center hidden bg-red-900/20 border border-red-500/30 rounded-lg p-3">
+          ⚠️ Please check your inputs and try again.
+        </p>
+      </form>
+      
+      <div class="text-center mt-6">
+        <div class="flex items-center justify-center space-x-2 text-gray-400">
+          <span class="text-green-400">🔒</span>
+          <small>Your data stays private and secure</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="hidden max-w-md w-full mx-4 relative z-10">
+    <div class="bg-gray-800/80 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8">
+      <div class="text-center mb-8">
+        <div class="text-6xl mb-4">🔐</div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">KeyCache</h1>
+        <p class="text-gray-300 mt-3 font-light">Secure your digital life with style</p>
+      </div>
+
+      <form id="login-form" class="space-y-6">
+        <div class="relative">
+          <input 
+            type="password" 
+            id="master-password" 
+            placeholder="Master Password" 
+            class="w-full px-5 py-4 pr-12 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+            required 
+          />
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <span class="text-gray-400">🗝️</span>
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/20 hover:-translate-y-1 transform"
+        >
+          <span class="flex items-center justify-center">
+            <span class="mr-2">🚀</span>
+            Unlock Vault
+          </span>
+        </button>
+        
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center text-gray-300 hover:text-white transition-colors cursor-pointer">
+            <input type="checkbox" id="remember-me" class="mr-2 rounded border-gray-600 bg-gray-700">
+            <span>Remember for 30 days</span>
+          </label>
+          <a href="#" id="forgot-link" class="text-blue-400 hover:text-blue-300 transition-colors">Forgot password?</a>
+        </div>
+        
+        <p id="error-msg" class="text-red-400 text-sm text-center hidden bg-red-900/20 border border-red-500/30 rounded-lg p-3">
+          ⚠️ Incorrect password. Please try again.
+        </p>
+      </form>
+      
+      <div class="text-center mt-8">
+        <div class="flex items-center justify-center space-x-2 text-gray-400">
+          <span class="text-green-400">🔒</span>
+          <small>End-to-end encrypted</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Screen -->
+  <div id="forgot-screen" class="hidden max-w-md w-full mx-4 relative z-10">
+    <div class="bg-gray-800/80 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8">
+      <div class="text-center mb-8">
+        <div class="text-6xl mb-4">🔑</div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Reset Password</h1>
+        <p class="text-gray-300 mt-3 font-light">Answer your security question to reset</p>
+      </div>
+
+      <form id="forgot-form" class="space-y-6">
+        <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-4 mb-6">
+          <h3 class="text-blue-400 font-semibold mb-2">Security Question:</h3>
+          <p class="text-gray-300">What is your favorite programming language?</p>
+        </div>
+
+        <div class="relative">
+          <input 
+            type="text" 
+            id="security-answer" 
+            placeholder="Your answer" 
+            class="w-full px-5 py-4 pr-12 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+            required 
+          />
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <span class="text-gray-400">💭</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input 
+            type="password" 
+            id="new-password" 
+            placeholder="New Password" 
+            class="w-full px-5 py-4 pr-12 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+            required 
+          />
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <span class="text-gray-400">🔐</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input 
+            type="password" 
+            id="confirm-password" 
+            placeholder="Confirm New Password" 
+            class="w-full px-5 py-4 pr-12 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300"
+            required 
+          />
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <span class="text-gray-400">✅</span>
+          </div>
+        </div>
+        
+        <button 
+          type="submit" 
+          class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-green-500/20 hover:-translate-y-1 transform"
+        >
+          <span class="flex items-center justify-center">
+            <span class="mr-2">🔄</span>
+            Reset Password
+          </span>
+        </button>
+        
+        <button 
+          type="button" 
+          id="back-to-login" 
+          class="w-full bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 hover:text-white font-medium py-3 px-4 rounded-xl transition-all duration-300 border border-gray-500/30"
+        >
+          <span class="flex items-center justify-center">
+            <span class="mr-2">←</span>
+            Back to Login
+          </span>
+        </button>
+        
+        <p id="forgot-error-msg" class="text-red-400 text-sm text-center hidden bg-red-900/20 border border-red-500/30 rounded-lg p-3">
+          ⚠️ Incorrect answer or passwords don't match.
+        </p>
+
+        <p id="forgot-success-msg" class="text-green-400 text-sm text-center hidden bg-green-900/20 border border-green-500/30 rounded-lg p-3">
+          Password reset successfully! Redirecting to login...
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Screen -->
+  <div id="main-screen" class="hidden w-full max-w-7xl mx-4 relative z-10">
+    <div class="bg-gray-800/80 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+      <!-- Header -->
+      <div class="flex items-center justify-between p-8 border-b border-gray-600/30">
+        <div class="flex items-center">
+          <span class="text-3xl mr-4 animate-pulse">🔐</span>
+          <div>
+            <h1 class="text-2xl font-bold text-white">KeyCache</h1>
+            <p class="text-gray-400 text-sm">Your secure password vault</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <!-- Session Timer Display -->
+          <div class="text-right">
+            <div class="text-gray-400 text-sm">Session expires in</div>
+            <div id="session-timer" class="text-white font-bold text-xl cursor-pointer hover:text-blue-400 transition-colors" title="Click for session details">60:00</div>
+          </div>
+          <div class="text-right">
+            <div class="text-gray-400 text-sm">Passwords stored</div>
+            <div id="password-count" class="text-white font-bold text-xl">0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-gray-400 text-sm flex items-center">
+              <span id="storage-indicator" class="mr-1">💾</span>
+              Storage
+            </div>
+            <div id="storage-status" class="text-green-400 font-semibold text-sm">Enabled</div>
+          </div>
+          <button id="storage-options-btn" class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 hover:text-blue-300 px-3 py-2 rounded-lg transition-all duration-300 border border-blue-500/30 text-sm">
+            <span class="mr-1">⚙️</span> Storage
+          </button>
+          <button id="logout-btn" class="bg-red-600/20 hover:bg-red-600/40 text-red-400 hover:text-red-300 px-4 py-2 rounded-lg transition-all duration-300 border border-red-500/30">
+            <span class="mr-1">🚪</span> Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Password Form -->
+      <div class="p-8 border-b border-gray-600/30">
+        <div class="flex items-center mb-6">
+          <span class="text-2xl mr-3">+</span>
+          <h2 class="text-xl font-semibold text-white">Add New Password</h2>
+        </div>
+        <form id="add-password-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="relative">
+            <input type="text" id="site-name" placeholder="Website/App" class="w-full px-4 py-3 pr-10 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300" required>
+            <span class="absolute top-3 right-3 text-gray-400 pointer-events-none">🌐</span>
+          </div>
+          <div class="relative">
+            <input type="text" id="username" placeholder="Username/Email" class="w-full px-4 py-3 pr-10 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300" required>
+            <span class="absolute top-3 right-3 text-gray-400 pointer-events-none">👤</span>
+          </div>
+          <div class="relative">
+            <input type="password" id="password" placeholder="Password" class="w-full px-4 py-3 pr-10 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:shadow-lg focus:shadow-blue-500/20 transition-all duration-300" required>
+            <span class="absolute top-3 right-3 text-gray-400 pointer-events-none">🔑</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="generate-btn" class="bg-green-600/80 hover:bg-green-600 text-white px-4 py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-green-500/20 hover:-translate-y-1 transform flex-1">
+              <span class="mr-1">⚡</span> Generate
+            </button>
+            <button type="submit" class="bg-blue-600/80 hover:bg-blue-600 text-white px-4 py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/20 hover:-translate-y-1 transform flex-1">
+              <span class="mr-1">💾</span> Save
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Passwords List -->
+      <div class="p-8">
+        <div class="flex items-center mb-6">
+          <span class="text-2xl mr-3">🗂️</span>
+          <h2 class="text-xl font-semibold text-white">Your Passwords</h2>
+        </div>
+        <div id="passwords-list" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+          <div class="text-gray-400 text-center py-12 bg-gray-800/20 rounded-xl border-2 border-dashed border-gray-600/30">
+            <div class="text-4xl mb-4">📝</div>
+            <p>No passwords saved yet. Add one above!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Warning Modal -->
+  <div id="session-warning-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+    <div class="bg-gray-800/90 backdrop-blur-lg border border-orange-500/50 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 animate-pulse">
+      <div class="text-center">
+        <div class="text-6xl mb-4">⏰</div>
+        <h2 class="text-2xl font-bold text-orange-400 mb-4">Session Expiring Soon!</h2>
+        <p class="text-gray-300 mb-6">Your session will expire in <span id="warning-countdown" class="text-orange-400 font-bold">5:00</span> minutes for security.</p>
+        
+        <div class="flex gap-3">
+          <button id="extend-session-btn" class="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300">
+            <span class="mr-2">🔄</span>
+            Extend Session
+          </button>
+          <button id="logout-now-btn" class="flex-1 bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 hover:text-white font-medium py-3 px-4 rounded-xl transition-all duration-300 border border-gray-500/30">
+            <span class="mr-2">🚪</span>
+            Logout Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Details Modal -->
+  <div id="session-details-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+    <div class="bg-gray-800/90 backdrop-blur-lg border border-blue-500/50 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4">
+      <div class="text-center">
+        <div class="text-6xl mb-4">📊</div>
+        <h2 class="text-2xl font-bold text-blue-400 mb-6">Session Details</h2>
+        
+        <div class="space-y-4 text-left">
+          <div class="bg-gray-700/30 rounded-lg p-4">
+            <div class="text-gray-400 text-sm">Session Started</div>
+            <div id="session-start-time" class="text-white font-mono">--:--:--</div>
+          </div>
+          
+          <div class="bg-gray-700/30 rounded-lg p-4">
+            <div class="text-gray-400 text-sm">Time Remaining</div>
+            <div id="session-time-remaining" class="text-white font-mono">--:--</div>
+          </div>
+          
+          <div class="bg-gray-700/30 rounded-lg p-4">
+            <div class="text-gray-400 text-sm">Last Activity</div>
+            <div id="session-last-activity" class="text-white font-mono">--:--:--</div>
+          </div>
+          
+          <div class="bg-gray-700/30 rounded-lg p-4">
+            <div class="text-gray-400 text-sm">Session Status</div>
+            <div id="session-status" class="text-green-400 font-semibold">Active</div>
+          </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+          <button id="extend-session-details-btn" class="flex-1 bg-green-600/80 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300">
+            <span class="mr-2">🔄</span>
+            Extend
+          </button>
+          <button id="close-session-details-btn" class="flex-1 bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 hover:text-white font-medium py-3 px-4 rounded-xl transition-all duration-300 border border-gray-500/30">
+            <span class="mr-2">✕</span>
+            Close
+          </button>
+        </div>
+        
+        <div class="mt-4 text-xs text-gray-500 text-center">
+          💡 Tip: Press Ctrl+E to quickly extend your session
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage Options Modal -->
+  <div id="storage-options-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+    <div class="bg-gray-800/90 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4">
+      <div class="text-center mb-6">
+        <div class="text-4xl mb-3">💾</div>
+        <h2 class="text-2xl font-bold text-white mb-2">Storage Options</h2>
+        <p class="text-gray-400">Manage your data storage and backups</p>
+      </div>
+      
+      <div class="space-y-4">
+        <!-- Storage Status -->
+        <div class="bg-gray-700/30 rounded-lg p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-gray-400">Local Storage</span>
+            <span id="storage-enabled-status" class="text-green-400 font-semibold">✅ Enabled</span>
+          </div>
+          <div class="text-sm text-gray-300" id="storage-stats">
+            Loading storage stats...
+          </div>
+        </div>
+        
+        <!-- Data Management -->
+        <div class="bg-gray-700/30 rounded-lg p-4">
+          <h3 class="text-white font-semibold mb-3">Data Management</h3>
+          <div class="space-y-2">
+            <button id="export-data-btn" class="w-full bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 hover:text-blue-300 py-2 px-4 rounded-lg transition-all duration-300 border border-blue-500/30 text-sm">
+              <span class="mr-2">📤</span>Export Backup
+            </button>
+            <button id="import-data-btn" class="w-full bg-green-600/20 hover:bg-green-600/40 text-green-400 hover:text-green-300 py-2 px-4 rounded-lg transition-all duration-300 border border-green-500/30 text-sm">
+              <span class="mr-2">📥</span>Import Backup
+            </button>
+            <button id="clear-storage-btn" class="w-full bg-red-600/20 hover:bg-red-600/40 text-red-400 hover:text-red-300 py-2 px-4 rounded-lg transition-all duration-300 border border-red-500/30 text-sm">
+              <span class="mr-2">🗑️</span>Clear All Data
+            </button>
+          </div>
+        </div>
+        
+        <!-- Auto-save Status -->
+        <div class="bg-gray-700/30 rounded-lg p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-400">Auto-save</span>
+            <span id="auto-save-status" class="text-green-400 font-semibold">✅ Active</span>
+          </div>
+          <div class="text-xs text-gray-500 mt-1">
+            Data is automatically saved every 2 seconds
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex gap-3 mt-6">
+        <button id="close-storage-options-btn" class="w-full bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 hover:text-white font-medium py-3 px-4 rounded-xl transition-all duration-300 border border-gray-500/30">
+          <span class="mr-2">✕</span>Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="import-file-input" accept=".json" style="display: none;">
+
+  </div> <!-- End Main Container -->
+
+  <script>
+    // MEMORY OPTIMIZATION TECHNIQUE 1: Object Pooling
+    // Reuse DOM elements instead of creating new ones
+    class DOMElementPool {
+      constructor() {
+        this.passwordCards = [];
+        this.availableCards = [];
+      }
+      
+      getPasswordCard() {
+        if (this.availableCards.length > 0) {
+          return this.availableCards.pop();
+        }
+        
+        // Create new card only if pool is empty
+        const card = document.createElement('div');
+        card.className = 'bg-gray-800/80 backdrop-blur-lg border border-white/10 rounded-xl p-6 flex items-center justify-between hover:bg-gray-700/30 transition-all duration-300';
+        this.passwordCards.push(card);
+        return card;
+      }
+      
+      releasePasswordCard(card) {
+        card.innerHTML = ''; // Clear content
+        this.availableCards.push(card);
+      }
+      
+      cleanup() {
+        // Force garbage collection of unused cards
+        this.availableCards.length = 0;
+        if (typeof window.gc === 'function') {
+          window.gc(); // Force GC if available
+        }
+      }
+    }
+
+    // MEMORY OPTIMIZATION TECHNIQUE 2: Efficient Data Structures
+    // Use Map for O(1) lookups and WeakRef for automatic cleanup
+    class OptimizedPasswordStore {
+      constructor() {
+        this.passwords = new Map(); // O(1) lookup instead of array
+        this.weakRefs = new Set(); // Auto-cleanup references
+        this.maxSize = 1000; // Prevent memory overflow
+        this.nextId = 0;
+        this.isDirty = false; // Track if data needs saving
+        this.autoSaveDelay = 2000; // Auto-save after 2 seconds
+        this.autoSaveTimeout = null;
+      }
+      
+      addPassword(siteName, username, password) {
+        if (this.passwords.size >= this.maxSize) {
+          this.cleanup(); // Auto-cleanup when limit reached
+        }
+        
+        const id = this.nextId++;
+        const passwordObj = { id, siteName, username, password, timestamp: Date.now() };
+        
+        this.passwords.set(id, passwordObj);
+        
+        // Use WeakRef for automatic memory management
+        const weakRef = new WeakRef(passwordObj);
+        this.weakRefs.add(weakRef);
+        
+        this.markDirty();
+        return id;
+      }
+      
+      deletePassword(id) {
+        const deleted = this.passwords.delete(id);
+        if (deleted) {
+          this.markDirty();
+        }
+        // WeakRefs will be cleaned up automatically
+        return deleted;
+      }
+      
+      getAllPasswords() {
+        return Array.from(this.passwords.values());
+      }
+
+      // Load passwords from local storage
+      async loadFromStorage(secureStorage) {
+        try {
+          const data = await secureStorage.loadData();
+          if (data && data.passwords) {
+            this.passwords.clear();
+            this.nextId = 0;
+            
+            data.passwords.forEach(pwd => {
+              const id = pwd.id || this.nextId++;
+              this.passwords.set(id, { ...pwd, id });
+              if (id >= this.nextId) {
+                this.nextId = id + 1;
+              }
+            });
+            
+            this.isDirty = false;
+            return true;
+          }
+        } catch (error) {
+          console.error('Failed to load from storage:', error);
+          throw error;
+        }
+        return false;
+      }
+
+      // Save passwords to local storage
+      async saveToStorage(secureStorage) {
+        if (!this.isDirty) return true;
+        
+        try {
+          const passwords = this.getAllPasswords();
+          const success = await secureStorage.saveData(passwords);
+          if (success) {
+            this.isDirty = false;
+          }
+          return success;
+        } catch (error) {
+          console.error('Failed to save to storage:', error);
+          return false;
+        }
+      }
+
+      // Mark data as dirty and schedule auto-save
+      markDirty() {
+        this.isDirty = true;
+        
+        // Clear existing timeout
+        if (this.autoSaveTimeout) {
+          clearTimeout(this.autoSaveTimeout);
+        }
+        
+        // Schedule auto-save
+        this.autoSaveTimeout = setTimeout(async () => {
+          if (window.secureStorage && window.secureStorage.isEnabled) {
+            await this.saveToStorage(window.secureStorage);
+          }
+        }, this.autoSaveDelay);
+      }
+
+      // Get storage statistics
+      getStorageStats() {
+        return {
+          totalPasswords: this.passwords.size,
+          isDirty: this.isDirty,
+          memoryUsage: this.passwords.size * 100, // Approximate bytes
+          nextId: this.nextId
+        };
+      }
+      
+      cleanup() {
+        // Remove old passwords if memory limit reached
+        const entries = Array.from(this.passwords.entries());
+        if (entries.length > this.maxSize * 0.8) {
+          // Remove oldest 20% of passwords
+          const sortedEntries = entries.sort((a, b) => a[1].timestamp - b[1].timestamp);
+          const toRemove = Math.floor(entries.length * 0.2);
+          
+          for (let i = 0; i < toRemove; i++) {
+            this.passwords.delete(sortedEntries[i][0]);
+          }
+        }
+        
+        // Manual garbage collection hint
+        if (typeof window.gc === 'function') {
+          window.gc();
+        }
+      }
+    }
+
+    // MEMORY OPTIMIZATION TECHNIQUE 3: Lazy Loading & Virtual Scrolling
+    class VirtualPasswordList {
+      constructor(container, itemHeight = 80) {
+        this.container = container;
+        this.itemHeight = itemHeight;
+        this.visibleItems = Math.ceil(container.clientHeight / itemHeight) + 2; // Buffer
+        this.scrollTop = 0;
+        this.data = [];
+        
+        // Create only visible DOM elements
+        this.renderedItems = new Map();
+        this.setupScrolling();
+      }
+      
+      setupScrolling() {
+        this.container.addEventListener('scroll', () => {
+          this.scrollTop = this.container.scrollTop;
+          this.render();
+        });
+      }
+      
+      setData(passwords) {
+        this.data = passwords;
+        this.render();
+      }
+      
+      render() {
+        const startIndex = Math.floor(this.scrollTop / this.itemHeight);
+        const endIndex = Math.min(startIndex + this.visibleItems, this.data.length);
+        
+        // Clear container efficiently
+        const fragment = document.createDocumentFragment();
+        
+        // Only render visible items
+        for (let i = startIndex; i < endIndex; i++) {
+          let item = this.renderedItems.get(i);
+          if (!item) {
+            item = this.createPasswordItem(this.data[i], i);
+            this.renderedItems.set(i, item);
+          }
+          fragment.appendChild(item);
+        }
+        
+        // Update container in one operation
+        this.container.innerHTML = '';
+        this.container.appendChild(fragment);
+        
+        // Set proper height for scrolling
+        this.container.style.height = `${this.data.length * this.itemHeight}px`;
+      }
+      
+      createPasswordItem(password, index) {
+        const item = elementPool.getPasswordCard();
+        item.style.height = `${this.itemHeight}px`;
+        item.innerHTML = `
+          <div class="flex-1">
+            <div class="flex items-center mb-2">
+              <span class="text-2xl mr-3">🌐</span>
+              <h3 class="text-white font-semibold text-lg">${password.siteName}</h3>
+            </div>
+            <div class="flex items-center text-gray-400 text-sm">
+              <span class="mr-2">👤</span>
+              <span>${password.username}</span>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="copyPassword(${password.id || index})" class="bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 hover:text-blue-300 px-4 py-2 rounded-lg text-sm transition-all duration-300 border border-blue-500/30">
+              <span class="mr-1">📋</span> Copy
+            </button>
+            <button onclick="deletePassword(${password.id || index})" class="bg-red-600/20 hover:bg-red-600/40 text-red-400 hover:text-red-300 px-4 py-2 rounded-lg text-sm transition-all duration-300 border border-red-500/30">
+              <span class="mr-1">🗑️</span> Delete
+            </button>
+          </div>
+        `;
+        return item;
+      }
+    }
+
+    // MEMORY OPTIMIZATION TECHNIQUE 4: Debounced Operations
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    // LOCAL STORAGE SYSTEM WITH ENCRYPTION
+    class SecureLocalStorage {
+      constructor() {
+        this.storageKey = 'keycache_data';
+        this.settingsKey = 'keycache_settings';
+        this.encryptionKey = null;
+        this.isEnabled = false;
+      }
+
+      // Simple encryption using Web Crypto API
+      async generateEncryptionKey(masterPassword) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(masterPassword + 'keycache_salt_2024');
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        
+        this.encryptionKey = await crypto.subtle.importKey(
+          'raw',
+          hashBuffer,
+          { name: 'AES-GCM' },
+          false,
+          ['encrypt', 'decrypt']
+        );
+        
+        this.isEnabled = true;
+        return this.encryptionKey;
+      }
+
+      // Encrypt data before storing
+      async encryptData(data) {
+        if (!this.encryptionKey) {
+          throw new Error('Encryption key not initialized');
+        }
+
+        const encoder = new TextEncoder();
+        const encodedData = encoder.encode(JSON.stringify(data));
+        
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const encryptedData = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          this.encryptionKey,
+          encodedData
+        );
+
+        return {
+          iv: Array.from(iv),
+          data: Array.from(new Uint8Array(encryptedData)),
+          timestamp: Date.now()
+        };
+      }
+
+      // Decrypt data after loading
+      async decryptData(encryptedObject) {
+        if (!this.encryptionKey) {
+          throw new Error('Encryption key not initialized');
+        }
+
+        const iv = new Uint8Array(encryptedObject.iv);
+        const data = new Uint8Array(encryptedObject.data);
+
+        try {
+          const decryptedData = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv },
+            this.encryptionKey,
+            data
+          );
+
+          const decoder = new TextDecoder();
+          const jsonString = decoder.decode(decryptedData);
+          return JSON.parse(jsonString);
+        } catch (error) {
+          throw new Error('Failed to decrypt data - possibly wrong password');
+        }
+      }
+
+      // Save encrypted data to localStorage
+      async saveData(passwords, settings = {}) {
+        if (!this.isEnabled) return false;
+
+        try {
+          const dataToSave = {
+            passwords: passwords || [],
+            settings: settings,
+            version: '1.0',
+            lastModified: Date.now()
+          };
+
+          const encryptedData = await this.encryptData(dataToSave);
+          localStorage.setItem(this.storageKey, JSON.stringify(encryptedData));
+          
+          // Save non-sensitive settings separately (unencrypted)
+          const publicSettings = {
+            hasData: true,
+            lastBackup: settings.lastBackup || null,
+            theme: settings.theme || 'dark',
+            autoLockTime: settings.autoLockTime || 3600000
+          };
+          localStorage.setItem(this.settingsKey, JSON.stringify(publicSettings));
+          
+          return true;
+        } catch (error) {
+          console.error('Failed to save data:', error);
+          return false;
+        }
+      }
+
+      // Load and decrypt data from localStorage
+      async loadData() {
+        if (!this.isEnabled) return null;
+
+        try {
+          const encryptedString = localStorage.getItem(this.storageKey);
+          if (!encryptedString) return null;
+
+          const encryptedData = JSON.parse(encryptedString);
+          const decryptedData = await this.decryptData(encryptedData);
+          
+          return decryptedData;
+        } catch (error) {
+          console.error('Failed to load data:', error);
+          throw error;
+        }
+      }
+
+      // Get public settings
+      getPublicSettings() {
+        try {
+          const settings = localStorage.getItem(this.settingsKey);
+          return settings ? JSON.parse(settings) : {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      // Check if encrypted data exists
+      hasStoredData() {
+        const settings = this.getPublicSettings();
+        return !!settings.hasData && !!localStorage.getItem(this.storageKey);
+      }
+
+      // Clear all stored data
+      clearData() {
+        localStorage.removeItem(this.storageKey);
+        localStorage.removeItem(this.settingsKey);
+      }
+
+      // Export data for backup
+      async exportData() {
+        const data = await this.loadData();
+        if (!data) return null;
+
+        return {
+          ...data,
+          exportDate: new Date().toISOString(),
+          version: '1.0'
+        };
+      }
+
+      // Import data from backup
+      async importData(importedData) {
+        if (!importedData || !importedData.passwords) {
+          throw new Error('Invalid import data');
+        }
+
+        return await this.saveData(importedData.passwords, importedData.settings);
+      }
+    }
+    // Initialize optimized components
+    const elementPool = new DOMElementPool();
+    const passwordStore = new OptimizedPasswordStore();
+    const secureStorage = new SecureLocalStorage();
+    let virtualList = null;
+    
+    // Make secureStorage globally available for auto-save
+    window.secureStorage = secureStorage;
+    
+    let MASTER_PASSWORD = null; // Will be set during setup
+    let SECURITY_QUESTION = null; // Will be set during setup  
+    let SECURITY_ANSWER = null; // Will be set during setup
+    let isSetupComplete = false; // Track if initial setup is done
+
+    // SESSION MANAGEMENT SYSTEM
+    // Advanced session timeout with activity tracking and warnings
+    class SessionManager {
+      constructor() {
+        this.SESSION_DURATION = 60 * 60 * 1000; // 1 hour in milliseconds
+        this.WARNING_TIME = 5 * 60 * 1000; // 5 minutes warning
+        this.CHECK_INTERVAL = 1000; // Check every second
+        
+        this.sessionStart = null;
+        this.lastActivity = null;
+        this.timerInterval = null;
+        this.warningShown = false;
+        this.isActive = false;
+        
+        this.activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        
+        this.bindActivityListeners();
+      }
+      
+      startSession() {
+        console.log('🔐 Session started - 1 hour timeout active');
+        this.sessionStart = Date.now();
+        this.lastActivity = Date.now();
+        this.isActive = true;
+        this.warningShown = false;
+        
+        this.startTimer();
+        this.trackActivity();
+      }
+      
+      endSession(reason = 'manual') {
+        console.log(`🚪 Session ended: ${reason}`);
+        this.isActive = false;
+        this.clearTimer();
+        this.hideWarning();
+        
+        // Trigger logout
+        this.performLogout();
+      }
+      
+      extendSession() {
+        console.log('🔄 Session extended');
+        this.sessionStart = Date.now();
+        this.lastActivity = Date.now();
+        this.warningShown = false;
+        this.hideWarning();
+        
+        // Update UI
+        this.updateTimerDisplay();
+      }
+      
+      bindActivityListeners() {
+        this.activityEvents.forEach(event => {
+          document.addEventListener(event, () => {
+            if (this.isActive) {
+              this.updateActivity();
+            }
+          }, { passive: true });
+        });
+      }
+      
+      updateActivity() {
+        this.lastActivity = Date.now();
+        
+        // Hide warning if user becomes active again (with some time left)
+        const timeLeft = this.getTimeRemaining();
+        if (this.warningShown && timeLeft > this.WARNING_TIME) {
+          this.hideWarning();
+          this.warningShown = false;
+        }
+      }
+      
+      startTimer() {
+        this.clearTimer();
+        
+        this.timerInterval = setInterval(() => {
+          const timeRemaining = this.getTimeRemaining();
+          
+          if (timeRemaining <= 0) {
+            this.endSession('timeout');
+            return;
+          }
+          
+          // Show warning at 5 minutes
+          if (timeRemaining <= this.WARNING_TIME && !this.warningShown) {
+            this.showWarning();
+            this.warningShown = true;
+          }
+          
+          this.updateTimerDisplay();
+          this.updateWarningCountdown();
+          
+        }, this.CHECK_INTERVAL);
+      }
+      
+      clearTimer() {
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval);
+          this.timerInterval = null;
+        }
+      }
+      
+      getTimeRemaining() {
+        if (!this.sessionStart) return 0;
+        
+        const elapsed = Date.now() - this.sessionStart;
+        return Math.max(0, this.SESSION_DURATION - elapsed);
+      }
+      
+      formatTime(milliseconds) {
+        const totalSeconds = Math.floor(milliseconds / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      updateTimerDisplay() {
+        const timerElement = document.getElementById('session-timer');
+        if (!timerElement) return;
+        
+        const timeRemaining = this.getTimeRemaining();
+        const formatted = this.formatTime(timeRemaining);
+        
+        timerElement.textContent = formatted;
+        
+        // Change color based on time remaining
+        if (timeRemaining <= this.WARNING_TIME) {
+          timerElement.className = 'text-orange-400 font-bold text-xl animate-pulse';
+        } else if (timeRemaining <= this.WARNING_TIME * 2) {
+          timerElement.className = 'text-yellow-400 font-bold text-xl';
+        } else {
+          timerElement.className = 'text-white font-bold text-xl';
+        }
+      }
+      
+      showWarning() {
+        const modal = document.getElementById('session-warning-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          
+          // Play warning sound (if available)
+          try {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFAlGn+P2u2coBC13yO/eizEIHWq+8+OZURE');
+            audio.volume = 0.3;
+            audio.play().catch(() => {}); // Ignore errors if audio fails
+          } catch (e) {
+            // Audio not supported, continue silently
+          }
+        }
+      }
+      
+      hideWarning() {
+        const modal = document.getElementById('session-warning-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+      }
+      
+      showSessionDetails() {
+        const modal = document.getElementById('session-details-modal');
+        if (modal) {
+          this.updateSessionDetailsDisplay();
+          modal.classList.remove('hidden');
+        }
+      }
+      
+      hideSessionDetails() {
+        const modal = document.getElementById('session-details-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+      }
+      
+      updateSessionDetailsDisplay() {
+        const stats = this.getSessionStats();
+        if (!stats) return;
+        
+        // Format session start time
+        const startTime = new Date(this.sessionStart).toLocaleTimeString();
+        document.getElementById('session-start-time').textContent = startTime;
+        
+        // Format time remaining
+        document.getElementById('session-time-remaining').textContent = this.formatTime(stats.remaining);
+        
+        // Format last activity
+        const lastActivityTime = new Date(this.lastActivity).toLocaleTimeString();
+        document.getElementById('session-last-activity').textContent = lastActivityTime;
+        
+        // Update status
+        const statusElement = document.getElementById('session-status');
+        if (stats.remaining <= this.WARNING_TIME) {
+          statusElement.textContent = 'Expiring Soon';
+          statusElement.className = 'text-orange-400 font-semibold';
+        } else {
+          statusElement.textContent = 'Active';
+          statusElement.className = 'text-green-400 font-semibold';
+        }
+      }
+      
+      updateWarningCountdown() {
+        const countdownElement = document.getElementById('warning-countdown');
+        if (!countdownElement || !this.warningShown) return;
+        
+        const timeRemaining = this.getTimeRemaining();
+        countdownElement.textContent = this.formatTime(timeRemaining);
+      }
+      
+      performLogout() {
+        // Hide all screens
+        document.getElementById('main-screen').classList.add('hidden');
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('forgot-screen').classList.add('hidden');
+        
+        // Show login screen
+        document.getElementById('login-screen').classList.remove('hidden');
+        
+        // Clear password field
+        document.getElementById('master-password').value = '';
+        
+        // Show session expired message
+        this.showSessionExpiredMessage();
+        
+        // Clean up memory
+        elementPool.cleanup();
+        passwordStore.cleanup();
+        
+        // Clear any error messages
+        document.getElementById('error-msg').classList.add('hidden');
+      }
+      
+      showSessionExpiredMessage() {
+        const loginForm = document.getElementById('login-form');
+        const expiredMsg = document.createElement('div');
+        expiredMsg.className = 'text-orange-400 text-sm text-center mb-4 bg-orange-900/20 border border-orange-500/30 rounded-lg p-3';
+        expiredMsg.innerHTML = '⏰ Your session has expired for security. Please login again.';
+        
+        // Remove any existing messages
+        const existingMsgs = loginForm.querySelectorAll('.text-orange-400, .text-green-400');
+        existingMsgs.forEach(msg => msg.remove());
+        
+        loginForm.insertBefore(expiredMsg, loginForm.firstChild);
+        
+        // Remove message after 10 seconds
+        setTimeout(() => {
+          if (expiredMsg.parentNode) {
+            expiredMsg.remove();
+          }
+        }, 10000);
+      }
+      
+      trackActivity() {
+        // Log activity patterns for security analysis
+        if (this.isActive) {
+          const timeSinceLastActivity = Date.now() - this.lastActivity;
+          
+          // If inactive for more than 10 minutes, warn user
+          if (timeSinceLastActivity > 10 * 60 * 1000) {
+            console.log('⚠️ User has been inactive for 10+ minutes');
+          }
+        }
+      }
+      
+      // Get session statistics
+      getSessionStats() {
+        if (!this.sessionStart) return null;
+        
+        return {
+          duration: Date.now() - this.sessionStart,
+          remaining: this.getTimeRemaining(),
+          lastActivity: this.lastActivity,
+          timeSinceActivity: Date.now() - this.lastActivity,
+          isWarningShown: this.warningShown
+        };
+      }
+    }
+
+    // Initialize session manager
+    const sessionManager = new SessionManager();
+
+    // Security questions mapping
+    const SECURITY_QUESTIONS = {
+      'programming': 'What is your favorite programming language?',
+      'pet': 'What was the name of your first pet?',
+      'city': 'In what city were you born?',
+      'school': 'What was the name of your elementary school?',
+      'food': 'What is your favorite food?'
+    };
+
+    // Initial setup form submission
+    document.getElementById('setup-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const password = document.getElementById('setup-password').value;
+      const confirmPassword = document.getElementById('setup-confirm-password').value;
+      const questionKey = document.getElementById('security-question').value;
+      const answer = document.getElementById('security-answer-setup').value;
+      const errorMsg = document.getElementById('setup-error-msg');
+      
+      // Hide previous error
+      errorMsg.classList.add('hidden');
+      
+      // Validate inputs
+      if (password !== confirmPassword) {
+        errorMsg.textContent = '⚠️ Passwords do not match. Please try again.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+      
+      if (password.length < 4) {
+        errorMsg.textContent = '⚠️ Password must be at least 4 characters long.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+      
+      if (!questionKey || !answer.trim()) {
+        errorMsg.textContent = '⚠️ Please select a security question and provide an answer.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+      
+      try {
+        // Initialize encryption with master password
+        await secureStorage.generateEncryptionKey(password);
+        
+        // Store the setup data
+        MASTER_PASSWORD = password;
+        SECURITY_QUESTION = SECURITY_QUESTIONS[questionKey];
+        SECURITY_ANSWER = answer.toLowerCase().trim();
+        isSetupComplete = true;
+        
+        // Check if there's existing encrypted data to load
+        if (secureStorage.hasStoredData()) {
+          try {
+            await passwordStore.loadFromStorage(secureStorage);
+            console.log('Loaded existing password data');
+          } catch (loadError) {
+            console.warn('Could not load existing data:', loadError);
+          }
+        }
+        
+        // Hide setup screen and show login screen
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        
+        // Show success message on login screen
+        const loginForm = document.getElementById('login-form');
+        const successMsg = document.createElement('div');
+        successMsg.className = 'text-green-400 text-sm text-center mb-4 bg-green-900/20 border border-green-500/30 rounded-lg p-3';
+        successMsg.innerHTML = '🎉 Setup complete! Local storage enabled. You can now login with your master password.';
+        loginForm.insertBefore(successMsg, loginForm.firstChild);
+        
+        // Remove success message after 5 seconds
+        setTimeout(() => {
+          if (successMsg.parentNode) {
+            successMsg.remove();
+          }
+        }, 5000);
+        
+      } catch (error) {
+        errorMsg.textContent = '⚠️ Failed to initialize encryption. Please try again.';
+        errorMsg.classList.remove('hidden');
+        console.error('Setup error:', error);
+      }
+    });
+
+    // Forgot password functionality
+    document.getElementById('forgot-link').addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      // Check if setup is complete
+      if (!isSetupComplete || !SECURITY_QUESTION) {
+        alert('Setup not completed. Please restart the application.');
+        return;
+      }
+      
+      // Update the security question display
+      const questionDisplay = document.querySelector('#forgot-screen .text-gray-300');
+      questionDisplay.textContent = SECURITY_QUESTION;
+      
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('forgot-screen').classList.remove('hidden');
+    });
+
+    // Back to login functionality
+    document.getElementById('back-to-login').addEventListener('click', function() {
+      document.getElementById('forgot-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('forgot-form').reset();
+      document.getElementById('forgot-error-msg').classList.add('hidden');
+      document.getElementById('forgot-success-msg').classList.add('hidden');
+    });
+
+    // Forgot password form submission
+    document.getElementById('forgot-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const securityAnswer = document.getElementById('security-answer').value.toLowerCase().trim();
+      const newPassword = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      
+      // Hide previous messages
+      document.getElementById('forgot-error-msg').classList.add('hidden');
+      document.getElementById('forgot-success-msg').classList.add('hidden');
+      
+      // Validate security answer and password match
+      if (securityAnswer === SECURITY_ANSWER && newPassword === confirmPassword && newPassword.length >= 4) {
+        // Update master password
+        MASTER_PASSWORD = newPassword;
+        
+        // Show success message
+        document.getElementById('forgot-success-msg').classList.remove('hidden');
+        
+        // Redirect to login after 2 seconds
+        setTimeout(() => {
+          document.getElementById('forgot-screen').classList.add('hidden');
+          document.getElementById('login-screen').classList.remove('hidden');
+          document.getElementById('forgot-form').reset();
+          document.getElementById('forgot-success-msg').classList.add('hidden');
+          
+          // Show hint about new password
+          const loginForm = document.getElementById('login-form');
+          const hintMsg = document.createElement('div');
+          hintMsg.className = 'text-green-400 text-sm text-center mb-4 bg-green-900/20 border border-green-500/30 rounded-lg p-3';
+          hintMsg.innerHTML = '✅ Password updated! Use your new password to login.';
+          loginForm.insertBefore(hintMsg, loginForm.firstChild);
+          
+          // Remove hint after 5 seconds
+          setTimeout(() => {
+            if (hintMsg.parentNode) {
+              hintMsg.remove();
+            }
+          }, 5000);
+        }, 2000);
+        
+      } else {
+        // Show error message
+        document.getElementById('forgot-error-msg').classList.remove('hidden');
+        
+        if (newPassword !== confirmPassword) {
+          document.getElementById('forgot-error-msg').innerHTML = '⚠️ Passwords do not match. Please try again.';
+        } else if (newPassword.length < 4) {
+          document.getElementById('forgot-error-msg').innerHTML = '⚠️ Password must be at least 4 characters long.';
+        } else {
+          document.getElementById('forgot-error-msg').innerHTML = '⚠️ Incorrect security answer. Please try again.';
+        }
+      }
+    });
+
+    // Debounced render function to prevent excessive DOM updates
+    const debouncedRender = debounce(() => {
+      const passwords = passwordStore.getAllPasswords();
+      const counter = document.getElementById('password-count');
+      
+      if (counter) counter.textContent = passwords.length;
+      
+      if (!virtualList) {
+        const listContainer = document.getElementById('passwords-list');
+        virtualList = new VirtualPasswordList(listContainer);
+      }
+      
+      if (passwords.length === 0) {
+        document.getElementById('passwords-list').innerHTML = `
+          <div class="text-gray-400 text-center py-12 bg-gray-800/20 rounded-xl border-2 border-dashed border-gray-600/30">
+            <div class="text-4xl mb-4">📝</div>
+            <p>No passwords saved yet. Add one above!</p>
+          </div>
+        `;
+      } else {
+        virtualList.setData(passwords);
+      }
+    }, 100);
+
+    // Login functionality
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      // Check if setup is complete
+      if (!isSetupComplete || !MASTER_PASSWORD) {
+        document.getElementById('error-msg').textContent = '⚠️ Setup not completed. Please restart the application.';
+        document.getElementById('error-msg').classList.remove('hidden');
+        return;
+      }
+      
+      const password = document.getElementById('master-password').value;
+      
+      if (password === MASTER_PASSWORD) {
+        try {
+          // Initialize encryption with master password
+          await secureStorage.generateEncryptionKey(password);
+          
+          // Try to load existing data
+          if (secureStorage.hasStoredData()) {
+            await passwordStore.loadFromStorage(secureStorage);
+          }
+          
+          document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('main-screen').classList.remove('hidden');
+          document.getElementById('error-msg').classList.add('hidden');
+          
+          // Start session timer
+          sessionManager.startSession();
+          
+          // Update storage status
+          updateStorageStatus();
+          
+          // Refresh the password list
+          debouncedRender();
+          
+          // Initialize virtual list after main screen is shown
+          setTimeout(() => {
+            const listContainer = document.getElementById('passwords-list');
+            if (!virtualList && listContainer) {
+              virtualList = new VirtualPasswordList(listContainer);
+            }
+          }, 100);
+          
+        } catch (error) {
+          document.getElementById('error-msg').textContent = '⚠️ Failed to decrypt stored data. Please check your password.';
+          document.getElementById('error-msg').classList.remove('hidden');
+          console.error('Login error:', error);
+        }
+      } else {
+        document.getElementById('error-msg').textContent = '⚠️ Incorrect password. Please try again.';
+        document.getElementById('error-msg').classList.remove('hidden');
+      }
+    });
+
+    // Logout with memory cleanup
+    document.getElementById('logout-btn').addEventListener('click', function() {
+      sessionManager.endSession('manual');
+    });
+
+    // Optimized add password functionality
+    document.getElementById('add-password-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const siteName = document.getElementById('site-name').value;
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      passwordStore.addPassword(siteName, username, password);
+      debouncedRender();
+      
+      // Update session activity
+      if (sessionManager.isActive) {
+        sessionManager.updateActivity();
+      }
+      
+      // Clear form efficiently
+      this.reset();
+    });
+
+    // Memory-efficient password generation
+    document.getElementById('generate-btn').addEventListener('click', function() {
+      // Use a more memory-efficient approach
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+      const length = 12;
+      let password = '';
+      
+      // Use Uint8Array for better memory efficiency
+      const array = new Uint8Array(length);
+      crypto.getRandomValues(array);
+      
+      for (let i = 0; i < length; i++) {
+        password += chars[array[i] % chars.length];
+      }
+      
+      document.getElementById('password').value = password;
+      
+      // Update session activity
+      if (sessionManager.isActive) {
+        sessionManager.updateActivity();
+      }
+      
+      // Clear the array to free memory
+      array.fill(0);
+    });
+
+    // Optimized copy password function
+    function copyPassword(id) {
+      const passwords = passwordStore.getAllPasswords();
+      const password = passwords.find(p => p.id === id || passwords.indexOf(p) === id);
+      
+      if (password) {
+        navigator.clipboard.writeText(password.password).then(() => {
+          // Show temporary feedback without creating permanent DOM elements
+          const button = event.target.closest('button');
+          const originalText = button.innerHTML;
+          button.innerHTML = '<span class="mr-1">✅</span> Copied!';
+          
+          // Update session activity
+          if (sessionManager.isActive) {
+            sessionManager.updateActivity();
+          }
+          
+          setTimeout(() => {
+            button.innerHTML = originalText;
+          }, 1000);
+        });
+      }
+    }
+
+    // Optimized delete password function
+    function deletePassword(id) {
+      if (confirm('Are you sure you want to delete this password?')) {
+        passwordStore.deletePassword(id);
+        debouncedRender();
+        
+        // Update session activity
+        if (sessionManager.isActive) {
+          sessionManager.updateActivity();
+        }
+      }
+    }
+
+    // Storage Management Functions
+    function updateStorageStatus() {
+      const indicator = document.getElementById('storage-indicator');
+      const status = document.getElementById('storage-status');
+      const enabledStatus = document.getElementById('storage-enabled-status');
+      const autoSaveStatus = document.getElementById('auto-save-status');
+      const statsElement = document.getElementById('storage-stats');
+      
+      if (secureStorage.isEnabled) {
+        indicator.textContent = '💾';
+        status.textContent = 'Enabled';
+        status.className = 'text-green-400 font-semibold text-sm';
+        enabledStatus.textContent = '✅ Enabled';
+        autoSaveStatus.textContent = '✅ Active';
+      } else {
+        indicator.textContent = '❌';
+        status.textContent = 'Disabled';
+        status.className = 'text-red-400 font-semibold text-sm';
+        enabledStatus.textContent = '❌ Disabled';
+        autoSaveStatus.textContent = '❌ Inactive';
+      }
+      
+      // Update storage statistics
+      if (statsElement) {
+        const stats = passwordStore.getStorageStats();
+        const hasData = secureStorage.hasStoredData();
+        const publicSettings = secureStorage.getPublicSettings();
+        
+        statsElement.innerHTML = `
+          <div class="flex justify-between text-xs">
+            <span>Passwords:</span>
+            <span class="text-white">${stats.totalPasswords}</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span>Stored Data:</span>
+            <span class="text-white">${hasData ? 'Yes' : 'No'}</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span>Auto-save:</span>
+            <span class="text-white">${stats.isDirty ? 'Pending' : 'Saved'}</span>
+          </div>
+        `;
+      }
+    }
+
+    async function exportData() {
+      try {
+        const data = await secureStorage.exportData();
+        if (!data) {
+          alert('No data to export!');
+          return;
+        }
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `keycache-backup-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert('✅ Data exported successfully!');
+      } catch (error) {
+        console.error('Export error:', error);
+        alert('❌ Failed to export data: ' + error.message);
+      }
+    }
+
+    async function importData(file) {
+      try {
+        const text = await file.text();
+        const importedData = JSON.parse(text);
+        
+        if (!importedData.passwords || !Array.isArray(importedData.passwords)) {
+          throw new Error('Invalid backup file format');
+        }
+        
+        if (confirm(`Import ${importedData.passwords.length} passwords? This will replace your current data.`)) {
+          // Clear current data
+          passwordStore.passwords.clear();
+          passwordStore.nextId = 0;
+          
+          // Import new data
+          importedData.passwords.forEach(pwd => {
+            passwordStore.addPassword(pwd.siteName, pwd.username, pwd.password);
+          });
+          
+          // Save to storage
+          await passwordStore.saveToStorage(secureStorage);
+          
+          // Refresh display
+          debouncedRender();
+          updateStorageStatus();
+          
+          alert('✅ Data imported successfully!');
+        }
+      } catch (error) {
+        console.error('Import error:', error);
+        alert('❌ Failed to import data: ' + error.message);
+      }
+    }
+
+    function clearAllData() {
+      if (confirm('⚠️ Are you sure you want to delete ALL stored data? This cannot be undone!')) {
+        if (confirm('🚨 FINAL WARNING: This will permanently delete all your passwords!')) {
+          // Clear password store
+          passwordStore.passwords.clear();
+          passwordStore.nextId = 0;
+          passwordStore.isDirty = false;
+          
+          // Clear local storage
+          secureStorage.clearData();
+          
+          // Refresh display
+          debouncedRender();
+          updateStorageStatus();
+          
+          alert('✅ All data cleared successfully!');
+        }
+      }
+    }
+
+    // Storage Options Event Listeners
+    document.getElementById('storage-options-btn').addEventListener('click', function() {
+      updateStorageStatus();
+      document.getElementById('storage-options-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-storage-options-btn').addEventListener('click', function() {
+      document.getElementById('storage-options-modal').classList.add('hidden');
+    });
+
+    document.getElementById('export-data-btn').addEventListener('click', exportData);
+
+    document.getElementById('import-data-btn').addEventListener('click', function() {
+      document.getElementById('import-file-input').click();
+    });
+
+    document.getElementById('import-file-input').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        importData(file);
+        this.value = ''; // Reset input
+      }
+    });
+
+    document.getElementById('clear-storage-btn').addEventListener('click', clearAllData);
+    </script>
+  </body>
+</html>
